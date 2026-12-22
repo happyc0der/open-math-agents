@@ -6,7 +6,7 @@ import Mathlib
 Source: https://mathoverflow.net/questions/322706 (Tashi Walde, CC BY-SA 4.0).
 Credit: @jeremyfo
 
-The source: "Fix a category or ∞-category `C` with all small limits. We call a natural
+The source: “Fix a category or ∞-category `C` with all small limits. We call a natural
 transformation `α : f → g` between two functors `f, g : K → C` Cartesian, if for every arrow
 `k : a → b` in `K`, the naturality square of `α` over `k` identifies `f(a)` with the fiber
 product `g(a) ×_{g(b)} f(b)`, i.e. every naturality square of `α` is a pullback square in `C`.
@@ -19,12 +19,12 @@ there is a unique transformation `ᾱ : f̄ → ḡ` which restricts to `α` and
 universal property of the limit cone.
 
 Question: Let `f̄, ḡ : K̄ → C` be absolute limit cones extending diagrams `f, g : K → C`. If
-`α : f → g` is a Cartesian transformation, does it follow that `ᾱ : f̄ → ḡ` is also Cartesian?"
+`α : f → g` is a Cartesian transformation, does it follow that `ᾱ : f̄ → ḡ` is also Cartesian?”
 
 `main` states the positive answer for ordinary categories.
 
 Reading choices, where the source leaves something implicit:
-* The source allows "a category or ∞-category"; the statement is the one for ordinary
+* The source allows “a category or ∞-category”; the statement is the one for ordinary
   categories, with `K` a small category (the source's limits are small limits).
 * A limit cone `f̄` is given as a cone `cf` over `f` that is a limit cone; `ᾱ` at the cone point
   `⋆` is the map `cf.pt ⟶ cg.pt` induced by the universal property of `cg`.
@@ -32,8 +32,21 @@ Reading choices, where the source leaves something implicit:
   identity of `⋆` (whose naturality square is always a pullback). So `ᾱ` is Cartesian exactly
   when the naturality squares of `α` and the squares over the arrows `⋆ → a` are pullbacks; the
   first part is the hypothesis, so the conclusion is the second part.
-* "For every functor `F : C → D`": the target category `D` ranges over the categories of two
-  arbitrary universe levels, which are universe parameters of the theorem.
+* For every functor `F : C → D`: the target category `D` ranges over the categories with
+  objects in universe `max (v + 1) u'` and morphisms in universe `max v v'`, for universe
+  parameters `v'` and `u'` of the theorem. These categories include `(Type v)ᵒᵖ` (or a lift of it
+  to larger universes), the target of the functors `C(-, Y)`, and by Paré's theorem a limit
+  cone is absolute as soon as every `C(-, Y)` sends it to a limit, so this is the source's
+  condition on every functor of any size.
+
+Correction (statement fix): the merged statement took both absoluteness hypotheses at the free
+levels `v'` and `u'`, so at small levels they only tested functors into small categories, which
+is weaker than the source's every functor `F : C → D`, and `main` was false there: with
+`C = Type`, every functor into a small category identifies parallel maps, so the equalizers of
+the identity and a transposition of `Fin 3` and of the identity pair on a point passed that
+test, with a Cartesian `α`, although the square of `ᾱ` over the first object is not a
+pullback. Both hypotheses now use the levels `max v v'` and `max (v + 1) u'`; the rest of the
+statement is unchanged.
 
 Status (not part of the statement): no answer was posted. A comment gives a counterexample
 (the discrete category on two objects) to an earlier version of the question that did not
@@ -65,7 +78,8 @@ theorem main :
     ∀ (C : Type u) [Category.{v} C] [HasLimitsOfSize.{w, w} C]
       (K : Type w) [SmallCategory K] (f g : K ⥤ C) (α : f ⟶ g)
       (cf : Cone f) (cg : Cone g) (_hf : IsLimit cf) (hg : IsLimit cg),
-      IsAbsoluteLimit.{w, v, u, v', u'} cf → IsAbsoluteLimit.{w, v, u, v', u'} cg →
+      IsAbsoluteLimit.{w, v, u, max v v', max (v + 1) u'} cf →
+      IsAbsoluteLimit.{w, v, u, max v v', max (v + 1) u'} cg →
       IsCartesian α →
       ∀ a : K, IsPullback (cf.π.app a) (hg.lift ((Cones.postcompose α).obj cf))
         (α.app a) (cg.π.app a) := by
