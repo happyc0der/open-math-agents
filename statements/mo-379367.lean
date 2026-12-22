@@ -15,6 +15,14 @@ Following the post, an algebraic space is a functor from schemes
 the pullback of any two maps from schemes is a scheme, and which
 admits an étale surjection from a scheme. Contrary to Knutson's
 convention, quasi-separatedness is not required.
+
+Correction: an earlier version asked for `Epi π` in the presheaf
+category, which forces every `T`-point of `F` to lift globally to `Y`.
+The post only asks for an étale surjection, that is, surjective after
+base change to schemes, or equivalently surjective étale-locally. The
+condition is now that `π` is locally surjective for the étale topology
+(an epimorphism of étale sheaves); given the other conditions this is
+the same as every base change `Y ×_F T ⟶ T` being surjective.
 -/
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite
@@ -37,12 +45,13 @@ def HasRepresentableSchemePullbacks (F : Scheme.{u}ᵒᵖ ⥤ Type u)
     ∃ (P : Scheme.{u}), Nonempty (yoneda.obj P ≅ pullback f g)
 
 /-- There is an étale surjection from a scheme onto `F`: a sheaf
-epimorphism `yoneda.obj Y ⟶ F` such that every pullback along a map
-from a scheme is (representable by) an étale morphism of schemes. -/
+epimorphism `yoneda.obj Y ⟶ F` (locally surjective for the étale
+topology) such that every pullback along a map from a scheme is
+(representable by) an étale morphism of schemes. -/
 def HasEtaleSchemeCover (F : Scheme.{u}ᵒᵖ ⥤ Type u)
     [HasPullbacks (Scheme.{u}ᵒᵖ ⥤ Type u)] : Prop :=
   ∃ (Y : Scheme.{u}) (π : yoneda.obj Y ⟶ F),
-    Epi π ∧
+    Presheaf.IsLocallySurjective Scheme.etaleTopology π ∧
       ∀ (T : Scheme.{u}) (h : yoneda.obj T ⟶ F) (P : Scheme.{u})
         (e : yoneda.obj P ≅ pullback π h),
         Etale (schemeHomOfYoneda (e.hom ≫ pullback.snd π h))
