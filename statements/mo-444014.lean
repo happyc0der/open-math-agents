@@ -11,10 +11,17 @@ edges isolates a crossing in a small convex quadrilateral without changing the
 crossing number. Switch the heights there, or join incoming to opposite outgoing
 ends by the two noncrossing sides. Each child may then be redrawn up to isotopy.
 See Jabłonowski, arXiv:2506.00937, §2.1 and Question 8.1.
-The last question uses KnotInfo 9_42 (DT name 9n_4). In traversal order, the PD
-tuple starts with the incoming under-edge and runs counterclockwise. The turn of
-the lower and upper tangent vectors is positive when the second entry is incoming.
-See https://knotinfo.org/descriptions/pd_notation.html and the 9_42 data row.
+
+Correction: main was the conjunction of the source's question, whether td(L) is
+always realized on a minimal diagram of L, with the claim that a non-minimal
+diagram of 9_42 (DT name 9n_4) has a tree of depth 4. The source asks about 9_42
+only as a possible route to a negative answer. So a proof of the question alone did
+not prove main, and the two parts together force a minimal diagram of 9_42 with a
+tree of depth at most 4, which the source's search of its minimal diagram did not
+find. Now main is the question alone, and the 9_42 encoding (VisitPair, NineNFour),
+used only by the dropped claim, is removed. Trees are unchanged: the source's
+figure redraws each child, e.g. a smoothed child of the 9-crossing diagram is drawn
+as a Hopf link.
 -/
 
 namespace OMA.S_mo_444014
@@ -92,24 +99,9 @@ inductive Tree : Drawing → ℕ → Prop where
 def Minimal (D : Drawing) : Prop :=
   ∀ E, Diagram E → SameLink D E → crossings D ≤ crossings E
 
-def VisitPair (v : ℕ → Edge) (i j : ℕ) (positive : Bool) : Prop :=
-  below (v i) (v j) ∧ (0 < turn (v i) (v j) ↔ positive = true)
-
-def NineNFour (D : Drawing) : Prop :=
-  Diagram D ∧ crossings D = 9 ∧
-  ∃ (m : ℕ) (p : ℕ → Space) (visit : ℕ → ℕ),
-    p m = p 0 ∧ InjOn p (Iio m) ∧
-    D = (fun i => (p i, p (i+1))) '' Iio m ∧
-    StrictMonoOn visit (Icc 1 18) ∧ visit 18 < m ∧
-    let v : ℕ → Edge := fun i => (p (visit i), p (visit i + 1))
-    VisitPair v 1 4 false ∧ VisitPair v 5 10 false ∧ VisitPair v 3 8 true ∧
-    VisitPair v 9 2 true ∧ VisitPair v 16 11 true ∧ VisitPair v 14 7 false ∧
-    VisitPair v 6 15 false ∧ VisitPair v 18 13 true ∧ VisitPair v 12 17 true
-
 theorem main :
-    (∀ L, Diagram L → ∃ D h, SameLink L D ∧ Minimal D ∧ Tree D h ∧
-      ∀ E k, SameLink L E → Tree E k → h ≤ k) ∧
-    (∃ L D, NineNFour L ∧ SameLink L D ∧ ¬ Minimal D ∧ Tree D 4) := by
+    ∀ L, Diagram L → ∃ D h, SameLink L D ∧ Minimal D ∧ Tree D h ∧
+      ∀ E k, SameLink L E → Tree E k → h ≤ k := by
   sorry
 
 end OMA.S_mo_444014
