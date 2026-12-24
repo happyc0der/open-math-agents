@@ -34,77 +34,57 @@ def NC.and (x y : NC) : NC := (K3.and x.1 y.1, K3.or x.2 y.2)
 def NC.or (x y : NC) : NC := (K3.or x.1 y.1, K3.and x.2 y.2)
 def NC.des (x : NC) : Prop := x.1 = .t
 
-/-- Belnap–Dunn values `B, T, F, N` of FDE (`B` both, `N` neither). -/
-inductive FDE | B | T | F | N
-  deriving DecidableEq
+/-- Formulas of the language of `AC`: propositional variables `p 0, p 1, …` combined with
+negation, conjunction and disjunction. -/
+inductive Formula
+  | var (n : ℕ)
+  | neg (φ : Formula)
+  | and (φ ψ : Formula)
+  | or (φ ψ : Formula)
 
-def FDE.neg : FDE → FDE
-  | .B => .B
-  | .T => .F
-  | .F => .T
-  | .N => .N
+/-- A logical matrix for the language of `AC` with truth values in `α`: operations interpreting
+`¬`, `∧`, `∨`, together with a set of designated values. -/
+structure LogicalMatrix (α : Type) where
+  neg : α → α
+  and : α → α → α
+  or : α → α → α
+  des : Set α
 
-/-- FDE conjunction: the meet of the De Morgan lattice `F < B, N < T` with `B, N` incomparable. -/
-def FDE.and : FDE → FDE → FDE
-  | .T, y => y
-  | x, .T => x
-  | .F, _ => .F
-  | _, .F => .F
-  | .B, .B => .B
-  | .N, .N => .N
-  | _, _ => .F
+/-- The value of a formula in the matrix `M` under the valuation `v` of the variables. -/
+def LogicalMatrix.eval {α : Type} (M : LogicalMatrix α) (v : ℕ → α) : Formula → α
+  | .var n => v n
+  | .neg φ => M.neg (M.eval v φ)
+  | .and φ ψ => M.and (M.eval v φ) (M.eval v ψ)
+  | .or φ ψ => M.or (M.eval v φ) (M.eval v ψ)
 
-/-- FDE disjunction: the join of the same lattice. -/
-def FDE.or : FDE → FDE → FDE
-  | .F, y => y
-  | x, .F => x
-  | .T, _ => .T
-  | _, .T => .T
-  | .B, .B => .B
-  | .N, .N => .N
-  | _, _ => .T
+/-- Entailment in `M` by preservation of designated values: `φ` entails `ψ` in `M` iff every
+valuation that gives `φ` a designated value gives `ψ` a designated value. -/
+def LogicalMatrix.Ent {α : Type} (M : LogicalMatrix α) (φ ψ : Formula) : Prop :=
+  ∀ v : ℕ → α, M.eval v φ ∈ M.des → M.eval v ψ ∈ M.des
 
-def FDE.des (x : FDE) : Prop := x = .B ∨ x = .T
+/-- Ferguson's `NC` as a logical matrix. -/
+def NC.mat : LogicalMatrix NC where
+  neg := NC.neg
+  and := NC.and
+  or := NC.or
+  des := {x | NC.des x}
 
-/-- The four values `b, t, f, n` of Fine's matrix `AC₂`. -/
-inductive AC2 | b | t | f | n
-  deriving DecidableEq
+/-- Open question at the end of Section 6 of Zach, *An epimorphism between Fine and Ferguson's
+matrices for Angell's AC* (arXiv:2105.15160): does Angell's logic of analytic containment `AC`
+have a characteristic matrix with fewer than nine truth values? `AC` is a system of first-degree
+entailments `φ → ψ` between `¬, ∧, ∨`-formulas, and a matrix `M` characterizes it when `φ`
+entails `ψ` in `M` exactly for the theorems `φ → ψ` of `AC`. By Ferguson's theorem, on which the
+paper builds, these are the pairs with `φ` entailing `ψ` in `NC` (the paper refutes candidate
+seven-valued matrices by countervaluations in `NC`), so `NC` serves as the reference. A matrix
+with fewer than nine values is one on `Fin k` with `k < 9`. A proof answers yes, a disproof no.
 
-def AC2.neg : AC2 → AC2
-  | .b => .b
-  | .t => .f
-  | .f => .t
-  | .n => .n
-
-/-- `∧` and `∨` of `AC₂` coincide: `b` is absorbing, `n` is neutral, `t ∧ f = b`. -/
-def AC2.and : AC2 → AC2 → AC2
-  | .n, y => y
-  | x, .n => x
-  | .t, .t => .t
-  | .f, .f => .f
-  | _, _ => .b
-
-def AC2.des (x : AC2) : Prop := x = .f ∨ x = .n
-
-/-- Fine's sixteen-valued matrix `FC = FDE × AC₂` (direct product: all connectives and
-designation componentwise). -/
-abbrev FC := FDE × AC2
-
-def FC.neg (x : FC) : FC := (FDE.neg x.1, AC2.neg x.2)
-def FC.and (x y : FC) : FC := (FDE.and x.1 y.1, AC2.and x.2 y.2)
-def FC.or (x y : FC) : FC := (FDE.or x.1 y.1, AC2.and x.2 y.2)
-def FC.des (x : FC) : Prop := FDE.des x.1 ∧ AC2.des x.2
-
-/-- Main result of Zach, *An epimorphism between Fine and Ferguson's matrices for Angell's AC*
-(arXiv:2105.15160): Ferguson's nine-valued matrix `NC` is an epimorphic image of Fine's
-sixteen-valued matrix `FC`, i.e. there is a surjective strong homomorphism `FC → NC`
-(it commutes with `¬, ∧, ∨` and a value is designated iff its image is). -/
+Correction: the previous `main` stated the paper's proved theorem that `NC` is an epimorphic
+image of Fine's sixteen-valued matrix `FC`, a known result and not the open question; `main` now
+states the question itself, and the definitions of `FDE`, `AC₂` and `FC`, used only by the old
+`main`, are removed. -/
 theorem main :
-    ∃ h : FC → NC, Function.Surjective h ∧
-      (∀ x, h (FC.neg x) = NC.neg (h x)) ∧
-      (∀ x y, h (FC.and x y) = NC.and (h x) (h y)) ∧
-      (∀ x y, h (FC.or x y) = NC.or (h x) (h y)) ∧
-      (∀ x, FC.des x ↔ NC.des (h x)) := by
+    ∃ k : ℕ, k < 9 ∧ ∃ M : LogicalMatrix (Fin k),
+      ∀ φ ψ : Formula, M.Ent φ ψ ↔ NC.mat.Ent φ ψ := by
   sorry
 
 end OMA.S_arxiv_2105_15160

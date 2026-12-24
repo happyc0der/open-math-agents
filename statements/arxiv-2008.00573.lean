@@ -35,9 +35,16 @@ def HasDegrees {e n m : ℕ} (M : FlagMap e) (d : Fin n → ℕ) (t : Fin m → 
 def IsOrientable {e : ℕ} (M : FlagMap e) : Prop :=
   ∃ side : Flag e → Bool, ∀ i a, side (M.move i a) ≠ side a
 
-/-- Conjecture 2 of Boros, Gurvich, Milanič and Vičič, which implies
-Conjecture 1 by forgetting nonorientability. We use the even-sum condition
-in Equation (1) and the Euler characteristic condition `n + m ≤ e`.
+/-- Conjecture 1 of Boros, Gurvich, Milanič and Vičič (Section 8.1), the conjecture
+of their abstract: every feasible pair with Euler characteristic at most 0 is the
+degree sequence of a map on some closed surface, orientable or not. We use the
+even-sum condition in Equation (1) and the Euler characteristic condition `n + m ≤ e`.
+
+Correction: the merged statement also required `¬ IsOrientable M`, which is their
+stronger Conjecture 2 (realization on a non-orientable surface). A pair realized only
+on an orientable surface would refute that but not this conjecture, so the conjunct
+is dropped; `IsOrientable` is no longer used, and nothing else changed.
+
 Source: https://arxiv.org/html/2008.00573
 Flag convention: https://jeffe.cs.illinois.edu/teaching/comptop/2023/notes/19-surface-maps.html -/
 theorem main :
@@ -45,7 +52,7 @@ theorem main :
       ∀ (d : Fin n → ℕ) (t : Fin m → ℕ),
         (∀ i, 0 < d i) → (∀ j, 0 < t j) →
         (∑ i, d i) = 2 * e → (∑ j, t j) = 2 * e → n + m ≤ e →
-          ∃ M : FlagMap e, HasDegrees M d t ∧ ¬ IsOrientable M := by
+          ∃ M : FlagMap e, HasDegrees M d t := by
   sorry
 
 end OMA.S_arxiv_2008_00573

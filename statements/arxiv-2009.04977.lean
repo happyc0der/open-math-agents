@@ -1,55 +1,85 @@
 import Mathlib
 
 /-!
-# Spectrum of the single-card chain of the hit-and-run top-to-random shuffle
+# Total variation mixing of the hit-and-run version of top-to-random
 
-Source: https://arxiv.org/abs/2009.04977, Lemma 2.1 (Samuel Boardman, Daniel Rudolf and
-Laurent Saloff-Coste, "The hit-and-run version of top-to-random")
+Source: https://arxiv.org/abs/2009.04977 (Samuel Boardman, Daniel Rudolf and Laurent
+Saloff-Coste, The hit-and-run version of top-to-random), the abstract and the list of facts, open
+questions and conjecture in Example 1.2.
 
-Following the position of a single card under the hit-and-run version of the top-to-random
-shuffle of n cards gives a Markov chain on the positions 1, ..., n whose transition matrix K is
-written out explicitly in Section 2.2 of the paper: with S(j) = (1/n) * (1/j + ... + 1/n),
-K(i, i) = S(i) + (i - 1)/n, K(i, j) = S(i) for j < i and K(i, j) = S(j) for j > i.
+Top-to-random on the symmetric group S_n is the random walk driven by
+mu = (1/n) * (delta_{sigma_1} + ... + delta_{sigma_n}), where sigma_i = (i, i-1, ..., 2, 1) takes
+the top card and inserts it at position i. Its hit-and-run version is driven by
+q = (1/n) * sum_{i = 1}^{n} (1/i) * sum_{k = 0}^{i-1} delta_{sigma_i^k}: pick i uniformly in
+{1, ..., n}, then k uniformly in {0, ..., i - 1}, and insert the top card at position i k times in
+a row (i is the order of sigma_i). The paper shows that in L^2 and sup-norm hit-and-run accelerates
+mixing at most by a constant factor (independent of n); in total variation it only records that
+the mixing time of q is at least of order n and at most of order n log n, and it leaves open whether
+hit-and-run mixes faster than top-to-random by more than a constant factor, asking for the order
+of the total variation mixing time and conjecturing that it is n log n, as for top-to-random.
 
-Lemma 2.1 gives the eigenvalues and eigenvectors of this stochastic matrix: the constant vector
-has eigenvalue 1, and for i = 1, ..., n - 1 the vector whose first n - i entries are -1/(n - i),
-whose next entry is 1 and whose remaining entries are 0 has eigenvalue 1 - i/n.
+`main` states that the total variation speed-up is bounded by a constant independent of n: there
+is C with t_mix(top-to-random, n) at most C times t_mix(hit-and-run, n) for every n at least 2.
+A proof answers the question with no (the paper's conjectured direction; since top-to-random
+mixes in total variation at time n log n, this makes the total variation mixing time of q of
+order n log n); a disproof answers yes.
 
-Modelling notes. Positions are 0-indexed by `Fin n`, so the entry at `a b` below is the paper's
-K(a + 1, b + 1). The theorem states that K is stochastic (nonnegative entries, K applied to the
-constant vector 1 gives 1, which is also the eigenvector statement for the eigenvalue 1), the
-eigenvector equations for i = 1, ..., n - 1, and that the numbers 1 - i/n with 0 ≤ i < n are all
-the eigenvalues of K. Only this lemma is formalized, not the paper's total variation mixing
-time results or the questions it leaves open.
+Modelling notes. Positions are 0-indexed by `Fin n`, a permutation sends the position of each card
+to its new position, and `insertTop j` is the paper's sigma_{j+1}: it sends 0 to j and p to p - 1
+for 1 <= p <= j. Its order is j + 1, so the inner sum of `hitAndRun` runs over k = 0, ..., j. The
+walk driven by a measure mu has kernel M(x, y) = mu(x^{-1} y) and starts at the identity, as in
+the paper. The total variation distance to the uniform measure at time t is
+(1/2) * sum_g |M^t(1, g) - 1/n!|, and the mixing time is the least t at which it is at most 1/4.
+Both walks converge to the uniform measure, so this set of times is nonempty. Any fixed
+threshold in (0, 1/2) gives mixing times within constant factors of each other, and multiplying
+on the left instead of the right or reading the cycle notation the other way round leaves the
+distance unchanged, so none of these conventions affects the answer. For n at least 2 both
+mixing times are at least 1, so finitely many n can always be absorbed into C.
+
+Correction. The previously merged statement formalized only Lemma 2.1 of the paper, the
+eigenvalues and eigenvectors of the chain that follows a single card, which the paper proves by
+direct computation. It contained no walk on S_n, no total variation distance and no mixing time,
+so it did not state the open question. This version replaces the single-card matrix K, its
+eigenvectors and the helper `tail` by the two walks on S_n, their total variation distance to
+uniform and their mixing times, and states the question.
 -/
 
 namespace OMA.S_arxiv_2009_04977
 
-open Matrix
+open Equiv
 
-/-- The paper's S(j) = (1/n) * ∑_{k = j}^{n} 1/k, for a 1-indexed position j. -/
-noncomputable def tail (n j : ℕ) : ℝ := (1 / (n : ℝ)) * ∑ k ∈ Finset.Icc j n, (1 / (k : ℝ))
+/-- The paper's sigma_{j+1} = (j+1, j, ..., 2, 1), with 0-indexed positions: take the top card
+(position 0) and insert it at position j, so the cards at positions 1, ..., j move up by one.
+It is the inverse of the Mathlib cycle `Fin.cycleRange j` = (0 1 ... j). -/
+def insertTop {n : ℕ} (j : Fin n) : Perm (Fin n) := (Fin.cycleRange j)⁻¹
 
-/-- The transition matrix of the single-card chain; the entry at `a b` is the paper's
-K(a + 1, b + 1). -/
-noncomputable def K (n : ℕ) : Matrix (Fin n) (Fin n) ℝ := fun a b =>
-  if a = b then tail n ((b : ℕ) + 1) + ((a : ℕ) : ℝ) / (n : ℝ)
-  else if b < a then tail n ((a : ℕ) + 1)
-  else tail n ((b : ℕ) + 1)
+/-- The top-to-random measure on S_n: each `insertTop j`, for j in `Fin n`, gets mass 1/n. -/
+noncomputable def topToRandom (n : ℕ) (g : Perm (Fin n)) : ℝ :=
+  (1 / (n : ℝ)) * ∑ j : Fin n, if insertTop j = g then (1 : ℝ) else 0
 
-/-- The paper's vector Ψ_i for 1 ≤ i ≤ n - 1: the first n - i entries are -1/(n - i), the next
-entry is 1 and the remaining entries are 0. -/
-noncomputable def Ψ (n i : ℕ) : Fin n → ℝ := fun c =>
-  if (c : ℕ) < n - i then -1 / ((n : ℝ) - (i : ℝ))
-  else if (c : ℕ) = n - i then 1
-  else 0
+/-- The hit-and-run measure q: pick j uniformly in `Fin n`, then k uniformly in {0, ..., j}
+(j + 1 is the order of `insertTop j`), and apply `insertTop j` k times. -/
+noncomputable def hitAndRun (n : ℕ) (g : Perm (Fin n)) : ℝ :=
+  (1 / (n : ℝ)) * ∑ j : Fin n, (1 / ((j : ℕ) + 1 : ℝ)) *
+    ∑ k ∈ Finset.range ((j : ℕ) + 1), if insertTop j ^ k = g then (1 : ℝ) else 0
 
-theorem main : ∀ n : ℕ, 1 ≤ n →
-    (∀ a b : Fin n, 0 ≤ K n a b) ∧
-    K n *ᵥ (fun _ => (1 : ℝ)) = (fun _ => (1 : ℝ)) ∧
-    (∀ i : ℕ, 1 ≤ i → i ≤ n - 1 → K n *ᵥ Ψ n i = (1 - (i : ℝ) / (n : ℝ)) • Ψ n i) ∧
-    (∀ (μ : ℝ) (v : Fin n → ℝ), v ≠ 0 → K n *ᵥ v = μ • v →
-      ∃ i : ℕ, i < n ∧ μ = 1 - (i : ℝ) / (n : ℝ)) := by
+/-- The transition matrix M(x, y) = mu(x^{-1} y) of the random walk on S_n driven by mu. -/
+noncomputable def walk {n : ℕ} (μ : Perm (Fin n) → ℝ) : Matrix (Perm (Fin n)) (Perm (Fin n)) ℝ :=
+  fun x y => μ (x⁻¹ * y)
+
+/-- The total variation distance between the law at time t of the walk driven by mu, started at
+the identity, and the uniform measure on S_n. -/
+noncomputable def tvDist {n : ℕ} (μ : Perm (Fin n) → ℝ) (t : ℕ) : ℝ :=
+  (1 / 2) * ∑ g : Perm (Fin n), |(walk μ ^ t) 1 g - 1 / (n.factorial : ℝ)|
+
+/-- The total variation mixing time: the least t at which the distance is at most 1/4. -/
+noncomputable def tmix {n : ℕ} (μ : Perm (Fin n) → ℝ) : ℕ :=
+  sInf {t : ℕ | tvDist μ t ≤ 1 / 4}
+
+/-- The total variation speed-up of hit-and-run over top-to-random is bounded by a constant
+independent of n. -/
+theorem main : ∃ C : ℝ, ∀ n : ℕ, 2 ≤ n →
+    (tmix (topToRandom n) : ℝ) ≤ C * (tmix (hitAndRun n) : ℝ) := by
   sorry
 
 end OMA.S_arxiv_2009_04977
