@@ -1,12 +1,20 @@
 import Mathlib
 
 /-!
-# Limits of normalized maximal Young and Schur graph dimensions
+# Limit of normalized maximal Young graph dimensions
 
 Vasilii Duzhin and Nikolay Vasilyev, *Asymptotic behaviour of normalized
 dimensions of standard and strict Young diagrams – growth and oscillations*,
-§§1.1–1.2 and 5.3. The ordinary maximum is now covered by Aggarwal and
-Elboim (arXiv:2605.25995, Theorem 1.1).
+§§1.1–1.2, 5.2 and 5.3. The limit is now known to exist by Aggarwal and
+Elboim (arXiv:2605.25995, Theorem 1).
+
+Corrected: main used to also assert the analogous limit for strict diagrams
+(the Schur graph, normalized by equation (2)). The problem asks only the
+Vershik–Kerov question about the maximal dimension of an irreducible linear
+representation of S_n, so that extra conjunct made main strictly stronger
+than the problem, and a disproof of the strict limit alone would have counted
+as a disproof. The strict conjunct and strictMax, used only by it, are
+removed; IsShape, hook and ordinaryMax are unchanged.
 
 Source: https://arxiv.org/pdf/2006.10183#page=3
 -/
@@ -33,23 +41,13 @@ noncomputable def ordinaryMax (n : ℕ) : ℝ :=
     d = (n.factorial : ℝ) /
       (∏ i : Fin n, ∏ j ∈ Finset.range (h i : ℕ), (hook h i j : ℝ))}
 
-/-- The maximum Schur graph dimension at level n. A strict diagram is
-specified by its set of distinct positive column heights. Each pair of
-heights a > b contributes exactly one factor (a-b)/(a+b) in equation (1). -/
-noncomputable def strictMax (n : ℕ) : ℝ :=
-  sSup {d : ℝ | ∃ s : Finset ℕ, (∀ a ∈ s, 0 < a) ∧ (∑ a ∈ s, a) = n ∧
-    d = (n.factorial : ℝ) / (∏ a ∈ s, (a.factorial : ℝ)) *
-      (∏ a ∈ s, ∏ b ∈ s.filter (· < a), ((a : ℝ) - b) / ((a : ℝ) + b))}
-
-/-- The levelwise maxima in the ordinary and strict partition graphs each
-have a finite normalized limit. The strict normalization is equation (2). -/
+/-- The levelwise maximum d(n) = ordinaryMax n of the Young graph has a finite
+normalized limit: -(1/√n) ln(d(n)/√(n!)) converges as n → ∞, with the
+normalization of §5.2. -/
 theorem main :
-    (∃ c : ℝ, Tendsto (fun n : ℕ =>
+    ∃ c : ℝ, Tendsto (fun n : ℕ =>
       (Real.log (n.factorial : ℝ) / 2 - Real.log (ordinaryMax n)) / Real.sqrt n)
-      atTop (𝓝 c)) ∧
-    (∃ c : ℝ, Tendsto (fun n : ℕ =>
-      (Real.log (n.factorial : ℝ) / 2 - (n : ℝ) * Real.log 2 / 2 -
-        Real.log (strictMax n)) / Real.sqrt n) atTop (𝓝 c)) := by
+      atTop (𝓝 c) := by
   sorry
 
 end OMA.S_arxiv_2006_10183
