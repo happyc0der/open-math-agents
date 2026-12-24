@@ -43,12 +43,20 @@ abbrev IsoClasses (K : Type) [Field K] {n : ℕ} (a : Arrows n) (d : Fin n → �
 def IsKacPolynomial {n : ℕ} (a : Arrows n) (d : Fin n → ℕ) (P : Polynomial ℤ) : Prop :=
   ∀ (K : Type) [Field K] [Finite K], P.eval (Nat.card K : ℤ) = (Nat.card (IsoClasses K a d) : ℤ)
 
-/-- The conjectured valuation sums over imaginary vertices of the quiver,
-as in Conjecture 3.1. -/
+/-- The conjectured valuation sums over the imaginary vertices of the quiver (those with at least
+one loop) that lie in the support of `d`, as in Conjecture 3.1.
+
+Correction: the earlier `main` summed over every looped vertex, so a looped vertex with `d i = 0`,
+which plays no part in representations of dimension vector `d`, still added 1: with a loop at
+vertex 0, no loop at vertex 1 and `d = (0, 1)`, the Kac polynomial is 1, of valuation 0, but that
+sum is 1. Representations of dimension vector `d` are those of the full subquiver on the support
+of `d`, and every example in the paper has full support, so the formula is meant over looped
+vertices with `0 < d i`, and the summand now requires `0 < d i` as well. -/
 theorem main :
     ∀ (n : ℕ) (a : Arrows n) (d : Fin n → ℕ) (P : Polynomial ℤ),
       IsKacPolynomial a d P → P ≠ 0 →
-      P.natTrailingDegree = ∑ i, if 0 < a i i then 1 + d i * (a i i - 1) else 0 := by
+      P.natTrailingDegree =
+        ∑ i, if 0 < a i i ∧ 0 < d i then 1 + d i * (a i i - 1) else 0 := by
   sorry
 
 end OMA.S_arxiv_2003_06929

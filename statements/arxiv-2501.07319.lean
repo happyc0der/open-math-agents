@@ -1,6 +1,5 @@
 import Mathlib.Algebra.MvPolynomial.CommRing
 import Mathlib.Combinatorics.SimpleGraph.Basic
-import Mathlib.RingTheory.Ideal.AssociatedPrime.Basic
 import Mathlib.RingTheory.Ideal.Quotient.Operations
 
 namespace OMA.S_arxiv_2501_07319
@@ -37,17 +36,28 @@ noncomputable def shiftIdeal {n : ℕ} {K : Type} [Field K]
   Ideal.span {f | ∃ a : Exponent n, HasKoszulHomology J a i ∧
     f = MvPolynomial.monomial a (1 : K)}
 
-def associatedToQuotient {n : ℕ} {K : Type} [Field K]
-    (J : Ideal (MvPolynomial (Fin n) K)) : Set (Ideal (MvPolynomial (Fin n) K)) :=
-  associatedPrimes (MvPolynomial (Fin n) K) (MvPolynomial (Fin n) K ⧸ J)
+/-- A monomial ideal `J` has a linear resolution: for some degree `d`, every nonzero
+multigraded Betti number `β_{i,a}(J)`, which for a monomial ideal is detected by
+`HasKoszulHomology J a i`, sits in total degree `i + d`. For `J ≠ 0` the case `i = 0` forces
+`J` to be generated in degree `d`; the zero ideal qualifies, so a vanishing `HS_i` counts as
+linear. -/
+def HasLinearResolution {n : ℕ} {K : Type} [Field K]
+    (J : Ideal (MvPolynomial (Fin n) K)) : Prop :=
+  ∃ d : ℕ, ∀ (i : ℕ) (a : Exponent n), HasKoszulHomology J a i → ∑ j, a j = i + d
 
-/-- Conjecture A on persistence of associated primes of homological
-shift ideals of powers of an edge ideal. -/
+/-- Conjecture B of the paper (Conjecture 4.1): if the edge ideal `I(G)` of a finite simple
+graph has a linear resolution, then for every `i ≥ 0` the homological shift ideal
+`HS_i(I(G)^k)` has a linear resolution for all `k ≫ 0`. Correction: the merged statement was
+the paper's Conjecture A (the inclusions `Ass HS_i(I(G)^k) ⊆ Ass HS_i(I(G)^(k+1))` for
+`k ≥ max(1, i)`), a different conjecture of the same paper, while the abstract and the problem
+text pose Conjecture B; main now states Conjecture B, through the new predicate
+`HasLinearResolution` on the existing Koszul encoding of multigraded Betti numbers, and the
+definition `associatedToQuotient`, no longer used, was removed. -/
 theorem main :
-    ∀ (n : ℕ) (K : Type) [Field K] (G : SimpleGraph (Fin n)) (i k : ℕ),
-      max 1 i ≤ k →
-      associatedToQuotient (shiftIdeal ((edgeIdeal K G) ^ k) i) ⊆
-        associatedToQuotient (shiftIdeal ((edgeIdeal K G) ^ (k + 1)) i) := by
+    ∀ (n : ℕ) (K : Type) [Field K] (G : SimpleGraph (Fin n)),
+      HasLinearResolution (edgeIdeal K G) →
+      ∀ i : ℕ, ∃ k₀ : ℕ, ∀ k : ℕ, k₀ ≤ k →
+        HasLinearResolution (shiftIdeal ((edgeIdeal K G) ^ k) i) := by
   sorry
 
 end OMA.S_arxiv_2501_07319

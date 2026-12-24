@@ -9,6 +9,15 @@ Symmetric coefficient matrices are parametrized by their upper triangular
 entries for Lebesgue measure. We use the parameter region E of the conjecture,
 without fixing a diagonal entry. Fourier polynomials are expressed on a
 unit cube, with the L² norm of the initial data given by Parseval.
+
+Correction: InRegion now requires every eigenvalue to exceed 1 (positive
+definite, smallest eigenvalue above 1), not merely its absolute value. Version 3
+of the paper takes the matrix positive definite, being 2π AᵀA for a flat torus,
+Proposition 3.2 assumes exactly these bounds for a positive matrix, and Remark 1.3
+says indefinite matrices give other exponents; the word absolute in the definition
+of E is left over from version 2, which allowed any signature. The old condition
+admitted indefinite matrices, on some of which the estimate fails (dimension 4,
+p = 3), so the old statement was false.
 -/
 
 namespace OMA.S_arxiv_1810_05630
@@ -24,7 +33,7 @@ def entry {d : ℕ} (a : Upper d → ℝ) (i j : Fin d) : ℝ :=
 def InRegion {d : ℕ} (a : Upper d → ℝ) : Prop :=
   (∀ ij, |a ij| ≤ 2) ∧
     ∀ (e : ℝ) (v : Fin d → ℝ), v ≠ 0 →
-      (∀ i, ∑ j, entry a i j * v j = e * v i) → 1 < |e|
+      (∀ i, ∑ j, entry a i j * v j = e * v i) → 1 < e
 
 noncomputable def evolution {d : ℕ} (a : Upper d → ℝ)
     (f : (Fin d → ℤ) →₀ ℂ) (t : ℝ) (x : Fin d → ℝ) : ℂ :=

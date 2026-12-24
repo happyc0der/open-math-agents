@@ -19,6 +19,15 @@ range `[d^{-1}, d^{-1/2}]`:
   Moreover we conjecture that the depth `d^{1/3}/ε^{2/3}` is in fact optimal for any `ε` in
   this range.
 
+Statement fix: `main` previously required `ε ≤ d^{-1/2}`, the range written in Section 1.2. The
+abstract states the conjecture for the regime after `√d` rounds (`In the latter regime we
+propose a new method with improved complexity, which we conjecture to be optimal.`), and the
+problem as posed on Left to Solve takes that regime, `d^{-1} ≲ ε ≲ d^{-1/4}`, where gradient
+descent would use more than `√d` rounds and the depth `d^{1/3}/ε^{2/3}` lies between `√d` and
+`d`. On `(d^{-1/2}, d^{-1/4}]` the old statement gives no matching bound (embedding a
+lower-dimensional instance yields only `ε^{-4/3}`), so the upper end of the range is now
+`d^{-1/4}`; nothing else changed, and the new `main` implies the old one.
+
 Formalization (standard reading of an oracle-complexity optimality claim):
 * functions: `f : ℝ^d → ℝ` convex and `1`-Lipschitz, not necessarily differentiable (the
   non-smooth setting of the title; normalization `L = R = 1`, the problem is scale invariant);
@@ -35,8 +44,8 @@ Formalization (standard reading of an oracle-complexity optimality claim):
   lies in the closed unit ball and `f x ≤ f y + ε` for every `y` in the closed unit ball;
 * optimal: an `Ω̃` lower bound, i.e. up to a constant and a polylogarithmic factor in `d`
   (which also covers `log (1/ε)`, as `ε ≥ 1/d`), for all large `d`, uniformly in `ε` in the
-  range, and for every polynomial bound `Q ≤ d ^ c` on the number of queries per round
-  (the constants may depend on `c`).
+  range `[d^{-1}, d^{-1/4}]`, and for every polynomial bound `Q ≤ d ^ c` on the number of
+  queries per round (the constants may depend on `c`).
 -/
 
 namespace OMA.S_arxiv_1906_10655
@@ -87,10 +96,11 @@ def Solves {d Q : ℕ} {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω)
 
 /-- Conjecture (Bubeck, Jiang, Lee, Li, Sidford): with `poly(d)` sub-gradient queries per
 round, the depth `d^{1/3}/ε^{2/3}` is optimal (up to polylogarithmic factors) for every
-`ε ∈ [d^{-1}, d^{-1/2}]`. -/
+`ε ∈ [d^{-1}, d^{-1/4}]`, the regime after `√d` rounds (it contains the range
+`[d^{-1}, d^{-1/2}]` of Section 1.2). -/
 theorem main :
     ∀ c : ℕ, ∃ C : ℝ, 0 < C ∧ ∃ k : ℕ, ∃ d₀ : ℕ, ∀ d : ℕ, d₀ ≤ d →
-      ∀ ε : ℝ, 1 / (d : ℝ) ≤ ε → ε ≤ 1 / Real.sqrt d →
+      ∀ ε : ℝ, 1 / (d : ℝ) ≤ ε → ε ≤ 1 / (d : ℝ) ^ ((1 : ℝ) / 4) →
       ∀ Q N : ℕ, Q ≤ d ^ c →
       ∀ (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω), IsProbabilityMeasure μ →
       ∀ A : Ω → ParallelAlgorithm d Q, Solves μ A N ε →

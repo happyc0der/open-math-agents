@@ -51,20 +51,28 @@ def DenseFactorNPHard {V : Type} (H : SimpleGraph V) (c : ℝ) : Prop :=
         (∀ v, c * (G.order : ℝ) ≤ ((G.graph.neighborSet v).ncard : ℝ)) ∧
         (Satisfiable formula ↔ HasFactor H G)
 
-/-- The critical chromatic number for a complete multipartite graph with
-nonempty parts listed in increasing order of size. -/
-noncomputable def criticalChromaticNumber {r : ℕ} (size : Fin (r + 2) → ℕ) : ℝ :=
-  let order : ℝ := (∑ i, size i : ℕ)
-  ((r : ℝ) + 1) * order / (order - (size 0 : ℝ))
+/-- The critical chromatic number (χ(H) - 1) |H| / (|H| - σ(H)) of a finite graph H,
+where σ(H) is the smallest size of a colour class over all proper colourings of H
+with χ(H) colours. -/
+noncomputable def criticalChromaticNumber {V : Type} [Fintype V] (H : SimpleGraph V) : ℝ :=
+  let k : ℕ := H.chromaticNumber.toNat
+  let σ : ℕ := sInf {s : ℕ | ∃ (col : H.Coloring (Fin k)) (i : Fin k),
+    (Finset.univ.filter fun v => col v = i).card = s}
+  ((k : ℝ) - 1) * (Fintype.card V : ℝ) / ((Fintype.card V : ℝ) - (σ : ℝ))
 
-/-- The positive minimum-degree fractions in Kühn and Osthus, Theorem 3.1. -/
+/-- Corrected: the earlier version stated only the known case of the question, Kühn and
+Osthus (SODA 2006) Theorem 3.1, for cliques and for complete multipartite H whose second
+smallest part has at least two vertices (the source says the answer is positive for cliques
+and a few other graphs). The Open Problem Garden question asks this for every fixed graph H,
+so main now covers every finite H with a connected component on at least 3 vertices (without
+one the problem is polynomial even with no degree condition, by Hell and Kirkpatrick) and
+every c with 0 < c < 1 - 1/χ_cr(H), the range of Theorem 3.1. For larger c the problem is
+polynomial by Han and Treglown, and the boundary value c = 1 - 1/χ_cr(H) is not included. -/
 theorem main :
-    ∀ (r : ℕ) (size : Fin (r + 2) → ℕ),
-      (∀ i, 0 < size i) → Monotone size →
-      ((1 ≤ r ∧ ∀ i, size i = 1) ∨ 2 ≤ size 1) →
-      ∀ c : ℝ, 0 < c → c < 1 - (criticalChromaticNumber size)⁻¹ →
-        DenseFactorNPHard
-          (SimpleGraph.completeMultipartiteGraph fun i : Fin (r + 2) => Fin (size i)) c := by
+    ∀ (V : Type) [Fintype V] (H : SimpleGraph V),
+      (∃ C : H.ConnectedComponent, 3 ≤ C.supp.ncard) →
+      ∀ c : ℝ, 0 < c → c < 1 - (criticalChromaticNumber H)⁻¹ →
+        DenseFactorNPHard H c := by
   sorry
 
 end OMA.S_opg_complexity_of_the_h_factor_problem

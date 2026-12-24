@@ -11,12 +11,17 @@ Credit: @remuonageru (AI-assisted formalization).
 
 The infimum in Definition 3.1 is over the continuous cube. The random variable η_N in the
 second assertion is instead the normalized minimum over binary spins, as in equation (2).
-The independent-disorder assertion uses the same δ in the energy threshold and overlap
-bound, as printed in Conjecture 3.2. This quantifier matters: for δ = 1/2, a binary ground
-state of (A + B)/√2 has normalized energies tending in probability to η*/√2 under both A and
-B, where η* < 0 is the limit in (2.3). It meets both printed thresholds and has self-overlap
-N. This observation affects the second assertion; the first assertion is the authors' cube
-overlap-gap question.
+
+Correction: Conjecture 3.2 prints its independent-disorder assertion with one δ in both the
+energy threshold (1 - δ) E[η_N] and the overlap bound δ N, and the previous main copied this.
+So read, the assertion is false: for δ = 1/2, a binary ground state of (A + B)/√2 has
+normalized energies tending in probability to η*/√2 < η*/2 under both A and B, where η* < 0
+is the limit of E[η_N], and it has self-overlap N. The recorded disproof refutes main through
+this clause alone. The same binary example defeats the same-δ wording of the binary analogue in
+Theorem 3.4, whose proof derives it from the chaos bound of Theorem 3.5; that bound gives an
+energy margin for each ε > 0, and Section 7 uses the clause for arbitrarily small ε. The clause
+now reads: for every ε > 0 there is δ > 0 with overlap bound ε N. Only decorrelationEvent,
+which takes ε as a new argument, and this clause of main changed.
 -/
 
 namespace OMA.S_arxiv_1911_06943
@@ -60,11 +65,11 @@ def gapEvent (N p : ℕ) (μ ν₁ ν₂ : ℝ) : Set (Tensor N p × Tensor N p)
 noncomputable def meanGroundEnergy (N p : ℕ) : ℝ :=
   ∫ A, minimumEnergy A (binaryCube N) ∂tensorLaw N p
 
-def decorrelationEvent (N p : ℕ) (δ : ℝ) : Set (Tensor N p × Tensor N p) :=
+def decorrelationEvent (N p : ℕ) (δ ε : ℝ) : Set (Tensor N p × Tensor N p) :=
   {w | ∀ u ∈ cube N, ∀ v ∈ cube N,
     energy w.1 u / N ≤ (1 - δ) * meanGroundEnergy N p →
     energy w.2 v / N ≤ (1 - δ) * meanGroundEnergy N p →
-    |dot u v| ≤ δ * N}
+    |dot u v| ≤ ε * N}
 
 /-- The probability is taken over two independent draws of the disorder tensor. -/
 def exponentiallyLikely (p : ℕ) (events : (N : ℕ) → Set (Tensor N p × Tensor N p)) : Prop :=
@@ -74,7 +79,8 @@ def exponentiallyLikely (p : ℕ) (events : (N : ℕ) → Set (Tensor N p × Ten
 theorem main : ∀ p : ℕ, Even p → 4 ≤ p →
     (∃ μ ν₁ ν₂ : ℝ, 0 < μ ∧ 0 < ν₁ ∧ ν₁ < ν₂ ∧ ν₂ < 1 ∧
       exponentiallyLikely p (fun N => gapEvent N p μ ν₁ ν₂)) ∧
-    (∀ δ : ℝ, 0 < δ → exponentiallyLikely p (fun N => decorrelationEvent N p δ)) := by
+    (∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧
+      exponentiallyLikely p (fun N => decorrelationEvent N p δ ε)) := by
   sorry
 
 end OMA.S_arxiv_1911_06943

@@ -8,6 +8,15 @@ Credit: @stoyanov-x
 
 State the problem EXACTLY as the source states it: same quantifiers, same ranges, no simplification.
 Do not prove it here: the theorem body stays `sorry`. A person reviews the translation before merging.
+
+Correction: the previous version had the Clausen term `b * clausen8 (π / 3)` with no factor `π`,
+beside terms of weight nine (`π` times the log-sine integral, the zeta products and the binomial
+sum). Combining the two families of source identities gives, with `S k` the sum of
+`1 / (n ^ k * (2n choose n))`, the triple relations `2π Cl₂(π/3) = 3 S 3 + 4 ζ(3)`,
+`6π Cl₄(π/3) = 3 S 5 + 19 ζ(5) - 2 ζ(2) ζ(3)` and
+`432π Cl₆(π/3) = 72 S 7 + 1479 ζ(7) - 144 ζ(2) ζ(5) - 68 ζ(3) ζ(4)`, so the Clausen value carries a
+factor `π` (without it no relation is found numerically even for `m = 2, 4, 6`). The Clausen term
+is now `b * (π * clausen8 (π / 3))`; nothing else in the statement changed.
 -/
 
 namespace OMA.S_mse_3257042
@@ -32,17 +41,18 @@ noncomputable def binomialTail9 : ℝ :=
     1 / (((n + 1 : ℝ) ^ 9) * (Nat.choose (2 * (n + 1)) (n + 1) : ℝ))
 
 /--
-The missing `m = 8` triple relation.  The three principal terms are the
-normalized log-sine integral, the Clausen value, and the reciprocal-binomial
-series.  The remaining terms are the weight-eight zeta products that occur in
-the analogous identities for `m = 2, 4, 6`.
+The missing `m = 8` triple relation, in the shape the source identities give for `m = 2, 4, 6`:
+a rational linear relation, with nonzero coefficients on all three principal terms, between the
+normalized log-sine integral, `π` times the Clausen value and the reciprocal-binomial series,
+together with the weight-nine zeta products `ζ(9)`, `ζ(2) ζ(7)`, `ζ(3) ζ(6)`, `ζ(4) ζ(5)` and
+`ζ(3) ^ 3` that occur in the source's `m = 8` identity.
 -/
 theorem main :
     ∃ a b c d e f g h : ℚ,
       a ≠ 0 ∧ b ≠ 0 ∧ h ≠ 0 ∧
         (a : ℝ) * (((2 : ℝ) ^ 10 * 9 * Real.pi / (Nat.factorial 7 : ℝ)) *
           logSine8 (Real.pi / 3)) =
-        (b : ℝ) * clausen8 (Real.pi / 3) +
+        (b : ℝ) * (Real.pi * clausen8 (Real.pi / 3)) +
           (c : ℝ) * zeta 9 +
           (d : ℝ) * (zeta 2 * zeta 7) +
           (e : ℝ) * (zeta 3 * zeta 6) +

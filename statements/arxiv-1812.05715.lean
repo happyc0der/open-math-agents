@@ -13,6 +13,17 @@ between the paper's M and 3M/2, which have the same logarithmic rate.
 The curve is represented by a regular C¹ parametrization on a compact
 interval. The squared Hardy norm is the supremum of the squared norms
 on horizontal lines, and the curve norm uses arclength.
+
+Correction: the merged version also admitted closed curves (γ 0 = γ 1,
+injective on [0, 1)). For a circle around z the mean value property bounds
+|f(z)| by a constant times the L² norm on the curve, so the supremum is
+O(ε), the log ratio cannot tend to a number below 1, and main was disproved
+this way. The paper's curves are simple arcs: Theorem 2.1 takes a simple
+curve, Lemma 4.2 (the range of K is dense) uses that the plane minus the
+reflected curve is connected, which fails for a closed curve, and the claim
+that p_z is not in the range of K fails for a closed curve around z. So
+IsInteriorCurve now asks for injectivity on all of [0, 1]; nothing else
+changed.
 -/
 
 namespace OMA.S_arxiv_1812_05715
@@ -23,10 +34,10 @@ open scoped Topology
 /-- The open upper half-plane. -/
 def upperHalfPlane : Set ℂ := {z | 0 < z.im}
 
-/-- A regular simple curve in the interior of the upper half-plane. -/
+/-- A regular simple arc in the interior of the upper half-plane. -/
 def IsInteriorCurve (γ : ℝ → ℂ) : Prop :=
   ContDiffOn ℝ 1 γ (Icc 0 1) ∧
-    (InjOn γ (Icc 0 1) ∨ (γ 0 = γ 1 ∧ InjOn γ (Ico 0 1))) ∧
+    InjOn γ (Icc 0 1) ∧
     MapsTo γ (Icc 0 1) upperHalfPlane ∧
     ∀ t ∈ Ioo (0 : ℝ) 1, deriv γ t ≠ 0
 

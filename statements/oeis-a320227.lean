@@ -7,8 +7,16 @@ Source: https://oeis.org/A320227
 Credit: @saphitv
 
 A trajectory ends at the first 1 and omits that 1. Each unordered pair of
-coprime terms is counted once. We read the odd range literally as starting at
-11, as printed in the entry, even though its table gives a singleton there.
+coprime terms is counted once.
+
+Correction: the odd clause now starts at q = 13 instead of 11. The entry
+states its odd conjecture under the heading a(n) = 11, 13, 15, ..., but its
+own table gives N1(11) = {6}, a single element, so N1(11) has no last two
+elements. Read from 11, the odd clause is false, since the fiber of 11 is
+{6} without any Collatz assumption, and main was equivalent to the failure
+of the Collatz conjecture. The pair claim can only apply from 13 on, the
+first odd row with two elements, just as the even claim starts at 12 and
+not at 10, where N1(10) = {3}.
 -/
 
 namespace OMA.S_oeis_a320227
@@ -38,7 +46,7 @@ theorem main :
     (∀ n : ℕ, 0 < n → ∃ xs, Trajectory n xs) →
     (∀ q : ℕ, 12 ≤ q → Even q →
       (fiber q \ evenFamily q).Finite ∧ lastGap (fiber q \ evenFamily q) 1) ∧
-    (∀ q : ℕ, 11 ≤ q → Odd q →
+    (∀ q : ℕ, 13 ≤ q → Odd q →
       (fiber q).Finite ∧ lastGap (fiber q) 2) := by
   sorry
 
