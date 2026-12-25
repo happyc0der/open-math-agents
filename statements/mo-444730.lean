@@ -1,0 +1,141 @@
+import Mathlib
+
+/-!
+# Contractibility of the quotient of an analytification of a smooth variety by a finite group (if the field is trivially valued)
+
+Source: https://mathoverflow.net/questions/444730
+Credit: @happyc0der
+
+The question, closely paraphrased (asked by Sam; no answers; four comments, summarized below). Let
+k be a field and X a smooth irreducible k-variety with an action of a finite group G; regard k as a
+trivially valued field. The asker recalls that by results of Berkovich (Smooth p-adic analytic
+spaces are locally contractible, 1999), Thuillier (Géométrie toroïdale et géométrie analytique non
+archimédienne, 2007) and others the Berkovich analytification X^an retracts by a homotopy
+H : X^an × I → X^an onto a skeleton, which is a point when k is trivially valued, so that X^an is
+contractible. The asker has seen several times that X^an/G is contractible as well, for example on
+slide 28 of Thuillier's talk Toroidal deformations and the homotopy type of Berkovich spaces, but
+could not find a proof. This should follow from choosing the homotopy G-equivariant; Berkovich, in
+the proof of Cor. 8.5 of his paper cited above, says that this holds by construction, which is not
+obvious to the asker. The asker asks where a clear argument can be found. In a postscript the asker
+notes that Hrushovski and Loeser (Non-archimedean tame topology and stably dominated types) have a
+similar construction for the space X-hat and check that the retraction can be chosen G-equivariant.
+They also construct a continuous surjection X-hat(k^max) → X^an, for k^max a maximal complete field
+extending k with value group ℝ and residue field an algebraic closure of that of k (a homeomorphism
+when k = k^max), and in their 14.2 they deduce some results for X^an from results for X-hat, but the
+asker sees no G-equivariant result for X^an there. The asker asks whether their results can be used
+to show that X^an/G is contractible, or whether the direct approach of Berkovich and Thuillier is
+easier.
+
+Comments. The asker added that they can basically assume that X/G has isolated singularities (in
+their words: the singular locus of X/G is smooth, i.e. X/G has isolated singularities), but guesses
+that the claim holds without this assumption. Jackson Morrow suggested that the answer may be in
+Section 3 of Ulirsch, Tropicalization is a non-Archimedean analytic stack quotient
+(arXiv:1410.2216), in particular its Corollary 3.6; LSpice supplied the title. The asker replied
+that Cor. 3.6 states something else: roughly, that taking the underlying topological space of the
+analytification commutes with the quotient by a finite group, which does not help with
+contractibility. (Cor. 3.6 there says that for a finite group Γ acting on an analytic space U, the
+underlying topological space of the quotient stack [U/Γ] is |U|/Γ.)
+
+What `main` asserts. The claim asked about: X^an/G is contractible. `main` asserts it for every
+field k, every smooth irreducible k-variety X and every action of a finite group G on X by
+automorphisms of k-varieties. This is the answer the asker and the cited sources expect. A disproof
+of `main` exhibits k, X and G for which X^an/G is not contractible, which answers no. `main` is the
+general claim, which the asker guesses is true. The special case that the asker says would suffice
+for them (X/G with isolated singularities) is not stated separately, so a disproof of `main` need
+not settle that case.
+
+Modelling choices.
+* k : Type u is an arbitrary field, as in the question: no perfectness and no characteristic
+  assumption. It carries the trivial absolute value.
+* X is a scheme with structure morphism f : X ⟶ Spec k. A k-variety is a separated scheme of
+  finite type over k: `IsSeparated f`, `LocallyOfFiniteType f` and `QuasiCompact f`. Smooth is
+  Mathlib's `Smooth f`. Irreducible is `IrreducibleSpace X`, which includes that X is nonempty. A
+  scheme smooth over a field is reduced, so X is integral; no further condition is added.
+* The action is a group homomorphism ρ : G →* Aut (Over.mk f): G acts by automorphisms of X over
+  Spec k. It need not be faithful. G is any finite group (`Finite G`).
+* X^an is the Berkovich analytification of X over k with the trivial absolute value (Berkovich,
+  Spectral theory and analytic geometry over non-Archimedean fields, 1990, §3.4). Its points are the
+  pairs (x, v) of a point x of X and a real absolute value v on the residue field κ(x) whose
+  restriction to the image of k is trivial: v(c) = 1 for every c ≠ 0 in k. Mathlib's
+  `AbsoluteValue` only asks the ordinary triangle inequality, but such a v is automatically
+  non-Archimedean, because it is at most 1 on the image of ℕ (the prime field lies in the image of
+  k); so these are exactly Berkovich's valuations of κ(x) extending the valuation of k. For
+  X = Spec A they are the multiplicative seminorms on A extending the trivial absolute value of k.
+* The topology on X^an is generated by the sets π⁻¹(U) and {p ∈ π⁻¹(U) : |s(p)| ∈ W}, for U ⊆ X
+  Zariski open, s ∈ Γ(X, U) and W ⊆ ℝ open, where π(x, v) = x and |s(x, v)| = v(s(x)) with s(x)
+  the image of s in κ(x). The first family is the case s = 1, W = ℝ of the second, so this is the
+  coarsest topology making π continuous and every |s| continuous on π⁻¹(U). It is Berkovich's
+  topology: for an affine open V = Spec A, the subspace topology on the open set π⁻¹(V) is the
+  weakest topology making every |a|, a ∈ A, continuous (each |s| on π⁻¹(U ∩ V) is locally a
+  quotient |a|/|b|^n with b invertible there), which is the topology of V^an; as these π⁻¹(V) are
+  open and cover X^an, the topology is the one obtained by gluing the V^an.
+* An element g ∈ G acts on X^an by the analytification of φ = ρ(g): (x, v) ↦ (φ(x), v ∘ φ^#),
+  where φ^# : κ(φ(x)) → κ(x) is the induced map of residue fields. X^an/G is the quotient of X^an
+  by the orbit relation (`Quot`) with the quotient topology. By Ulirsch's Cor. 3.6 (see the
+  comments) this is also the underlying space of the analytic quotient stack [X^an/G], and the
+  proof of his Proposition 3.8 uses that it is the underlying space of (X/G)^an when the quotient
+  X/G exists; so reading X^an/G as (X/G)^an gives the same space.
+* Contractible is Mathlib's `ContractibleSpace`: homotopy equivalent to a point.
+
+Status. The question has no answers on MathOverflow, and its four comments (summarized above) do
+not settle it. The asker reports that the contractibility of X^an/G is stated in the literature
+(Thuillier's slide; the proof of Berkovich's Cor. 8.5, which says it holds by construction)
+without a detailed argument; the asker finds a
+G-equivariant retraction in Hrushovski and Loeser only for X-hat, and sees no G-equivariant result
+for X^an in their 14.2. So `main` is expected to hold.
+-/
+
+namespace OMA.S_mo_444730
+
+open AlgebraicGeometry CategoryTheory
+
+universe u v
+
+/-- The image of a scalar c : k in the residue field κ(x) of a point x of a k-scheme
+f : X ⟶ Spec k, that is the structure map k ≅ Γ(Spec k, ⊤) ⟶ Γ(X, ⊤) ⟶ κ(x). -/
+noncomputable def scalarToResidue {k : Type u} [Field k] {X : Scheme.{u}}
+    (f : X ⟶ Spec (CommRingCat.of k)) (x : X) (c : k) : X.residueField x :=
+  X.Γevaluation x (f.appTop ((Scheme.ΓSpecIso (CommRingCat.of k)).inv c))
+
+/-- The points of the Berkovich analytification X^an of the k-scheme X, for k with the trivial
+absolute value: pairs (x, v) of a point x of X and a real absolute value v on the residue field
+κ(x) that is trivial on the image of k. -/
+def Analytification {k : Type u} [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (CommRingCat.of k)) :
+    Type u :=
+  {p : Σ x : X, AbsoluteValue (X.residueField x) ℝ //
+    ∀ c : k, c ≠ 0 → p.2 (scalarToResidue f p.1 c) = 1}
+
+/-- The Berkovich topology on X^an: generated by the preimages π⁻¹(U) of Zariski open sets and by
+the sets of points of π⁻¹(U) at which |s| lies in an open set W of ℝ, for s a section over U. -/
+instance {k : Type u} [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (CommRingCat.of k)) :
+    TopologicalSpace (Analytification f) :=
+  TopologicalSpace.generateFrom
+    ({S | ∃ U : X.Opens, S = {p : Analytification f | p.1.1 ∈ U}} ∪
+     {S | ∃ (U : X.Opens) (s : Γ(X, U)) (W : Set ℝ), IsOpen W ∧
+        S = {p : Analytification f | ∃ h : p.1.1 ∈ U, p.1.2 (X.evaluation U p.1.1 h s) ∈ W}})
+
+/-- The map induced on pairs (x, v) by an endomorphism φ of X: (x, v) ↦ (φ(x), v ∘ φ^#), with
+φ^# : κ(φ(x)) → κ(x) the induced map of residue fields. On X^an this is the analytification of φ
+when φ is a morphism over Spec k. -/
+noncomputable def anMap {X : Scheme.{u}} (φ : X ⟶ X)
+    (p : Σ x : X, AbsoluteValue (X.residueField x) ℝ) :
+    Σ x : X, AbsoluteValue (X.residueField x) ℝ :=
+  ⟨φ p.1, p.2.comp (φ.residueFieldMap p.1).hom.injective⟩
+
+/-- The orbit relation of the action of G on X^an induced by ρ : G →* Aut (Over.mk f): q is the
+image of p under the analytification of some ρ(g). -/
+def OrbitRel {k : Type u} [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (CommRingCat.of k))
+    {G : Type*} [Group G] (ρ : G →* Aut (Over.mk f)) (p q : Analytification f) : Prop :=
+  ∃ g : G, q.1 = anMap (ρ g).hom.left p.1
+
+/-- For a field k with the trivial absolute value, a smooth irreducible k-variety X and a finite
+group G acting on X by automorphisms over k, the quotient X^an/G of the Berkovich analytification
+by G, with the quotient topology, is contractible. -/
+theorem main :
+    ∀ (k : Type u) [Field k] (X : Scheme.{u}) (f : X ⟶ Spec (CommRingCat.of k))
+      [IsSeparated f] [LocallyOfFiniteType f] [QuasiCompact f] [Smooth f] [IrreducibleSpace X]
+      (G : Type v) [Group G] [Finite G] (ρ : G →* Aut (Over.mk f)),
+      ContractibleSpace (Quot (OrbitRel f ρ)) := by
+  sorry
+
+end OMA.S_mo_444730
